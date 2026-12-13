@@ -1,0 +1,4 @@
+interface:
+  display_name: "MV 创作与审片指南"
+  short_description: "从演唱和编曲出发，构思画面、编排镜头、校准歌词时序并审看成片"
+  default_prompt: "用 $mv-taste 为这首歌制作一支 MV，请自主确定视觉风格，完成审片和调整后交付成片。"
