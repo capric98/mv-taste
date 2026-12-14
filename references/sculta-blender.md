@@ -9,21 +9,21 @@
 - **能省下重复搭建和试渲时，用 Sculta。** 让同一份脚本生成多版，统一视角比较。只把入选的方案交给 Blender。
 - **交接费工时，尽早停。** 若每版都要进 Blender 才看得出区别，或后面还要反复改孔距、倒角和拓扑，直接保留 Blender 的可调结构。已有的 Sculta 预览可作造型参考。
 
-## 选择已有的调用方式
+## 按需调用 Sculta
 
-先检查项目依赖、可执行的 `sculta` 或 `sculta-3d`，以及当前会话已连接的 Sculta MCP 工具。只有 Node.js 或 `npx` 不代表已有 Sculta。没有可用入口时沿用 Blender，无需为试样改全局配置。
+新项目和临时试样默认用 `pnpm dlx sculta-3d@latest`。已有项目沿用锁定的版本，已安装项目依赖时用 `pnpm exec sculta` 替换下方命令中的 `pnpm dlx sculta-3d@latest`。若 pnpm 不可用或无法获取包，可复用本机的 Sculta 或已连接的 MCP，仍不可用时沿用 Blender。
 
-**把建模步骤保存在项目的 `.sculta` 文件中。** [Sculta-Pipe](https://github.com/wrong-nebula/sculta/blob/main/docs/reference/language-and-formats.md) 是几种入口共用的建模语言。保留入选参数、版本和生成方式，确保新会话能独立复现。
+**把建模步骤保存在项目的 `.sculta` 文件中。** [Sculta-Pipe](https://github.com/wrong-nebula/sculta/blob/main/docs/reference/language-and-formats.md) 是几种入口共用的建模语言。选定造型进入正式制作时，记录入选参数、生成方式和实际使用的版本。用 `pnpm dlx sculta-3d@latest version` 查看试样版本，后续复现时用该版本号替换 `latest`。
 
 | 任务 | 建议入口 | 做法 |
 | --- | --- | --- |
-| 偶尔试几版，有终端 | [CLI](https://github.com/wrong-nebula/sculta/blob/main/docs/reference/cli.md) | 默认选择。直接运行脚本，检查退出状态和预览。项目已装 `sculta-3d` 时可用 `pnpm exec sculta`。 |
+| 偶尔试几版，有终端 | [CLI](https://github.com/wrong-nebula/sculta/blob/main/docs/reference/cli.md) | 默认选择。直接运行脚本，检查退出状态和预览。 |
 | 边看边改，已有 [MCP](https://github.com/wrong-nebula/sculta/blob/main/docs/how-to/connect-ai-agents.md) 会话 | MCP | 用 `eval` 试形，`inspect` 查分件。尝试分支前用 `tx` 保存检查点，回退后重新导出。用 `export` 并设 `scene: true`，把选中的改动写回脚本。 |
-| 批量组合参数，已有 JS/TS 环境和依赖 | [sculta-3d API](https://github.com/wrong-nebula/sculta/blob/main/docs/how-to/embed-wasm-js.md) | 一次 `loadSculta()`，各版独立 `createSession()`。检查 `eval` 结果，用 `exportScenePngBytes` 出图，入选后用 `exportSceneBytes("glb")` 取网格。在 `finally` 里调用 `session.free()`。 |
+| 在 JS/TS 制作脚本里批量组合参数 | [sculta-3d API](https://github.com/wrong-nebula/sculta/blob/main/docs/how-to/embed-wasm-js.md) | 首次引入依赖时，在制作项目中运行 `pnpm add -D -E sculta-3d@latest`，保存解析到的确切版本。一次 `loadSculta()`，各版独立 `createSession()`。检查 `eval` 结果，用 `exportScenePngBytes` 出图，入选后用 `exportSceneBytes("glb")` 取网格。在 `finally` 里调用 `session.free()`。 |
 
 ## 从开孔墙试起
 
-以下示例用 Sculta 0.4.6 验证。把脚本存为 `panel.sculta`，改 `n` 比较三、五、七个圆孔。需要独立调整的部件各自命名，临时切割体用 `_` 开头。
+把脚本存为 `panel.sculta`，改 `n` 比较三、五、七个圆孔。需要独立调整的部件各自命名，临时切割体用 `_` 开头。
 
 ```text
 units("m")
@@ -34,10 +34,10 @@ panel = box(6, 0.2, 3, z0=0) | cut(_holes)
 ```
 
 ```sh
-sculta eval --strict --scene --view quad --render panel-7.png panel.sculta
+pnpm dlx sculta-3d@latest eval --strict --scene --view quad --render panel-7.png panel.sculta
 ```
 
-每版用独立文件名。查看预览和几何检查结果，确认没有漏件。多部件预览和导出都带 `--scene`，否则默认只取最后修改的部件。选定后运行 `sculta eval --strict --scene --out panel.glb panel.sculta`。
+每版用独立文件名。查看预览和几何检查结果，确认没有漏件。多部件预览和导出都带 `--scene`，否则默认只取最后修改的部件。选定后运行 `pnpm dlx sculta-3d@latest eval --strict --scene --out panel.glb panel.sculta`。
 
 ## 交给 Blender 时检查什么
 
