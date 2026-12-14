@@ -25,3 +25,4 @@ git clone https://github.com/capric98/mv-taste.git "$HOME/.agents/skills/mv-tast
 
 - [视觉创意](references/visual-ideas.md) · 用沙画、水墨、刮画、光影或舞台调度表现同一段音乐。
 - [镜头、焦点与影像质感](references/cinematography.md) · 结合乐句设计运镜、移焦、运动拖影和光线变化。
+- [Sculta 与 Blender](references/sculta-blender.md) · 判断何时值得批量试做三维造型，选择调用方式并检查导入结果。
